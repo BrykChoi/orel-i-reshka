@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heads or Tails</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Aurora Background -->
+    <div class="aurora aurora-one" aria-hidden="true"></div>
+    <div class="aurora aurora-two" aria-hidden="true"></div>
+    <div class="aurora aurora-three" aria-hidden="true"></div>
+
+    <!-- Twinkling Stars -->
+<div class="stars" aria-hidden="true">
+    <span class="star star-1"></span>
+    <span class="star star-2"></span>
+    <span class="star star-3"></span>
+    <span class="star star-4"></span>
+    <span class="star star-5"></span>
+    <span class="star star-6"></span>
+    <span class="star star-7"></span>
+    <span class="star star-8"></span>
+    <span class="star star-9"></span>
+    <span class="star star-10"></span>
+    <span class="star star-11"></span>
+    <span class="star star-12"></span>
+</div>
+
+<!-- Floating Light Particles -->
+<div class="particles" aria-hidden="true">
+    <span class="particle particle-1"></span>
+    <span class="particle particle-2"></span>
+    <span class="particle particle-3"></span>
+    <span class="particle particle-4"></span>
+    <span class="particle particle-5"></span>
+    <span class="particle particle-6"></span>
+</div>
+
+    <main class="container">
+
+        <div class="eyebrow">A Little Game of Chance</div>
+
+        <h1>Heads or Tails</h1>
+
+        <p class="subtitle">
+            Every flip tells a story.
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="coin-scene">
+            <div class="coin" id="coin">
+
+                <!-- Heads: Eagle -->
+                <div class="coin-face coin-front">
+                    <svg viewBox="0 0 200 200" aria-label="Eagle">
+                        <path d="
+                            M100 22
+                            C83 42 52 45 35 68
+                            C53 67 66 72 77 85
+                            C58 91 43 111 38 137
+                            C60 119 80 119 93 131
+                            C83 150 84 168 100 181
+                            C116 168 117 150 107 131
+                            C120 119 140 119 162 137
+                            C157 111 142 91 123 85
+                            C134 72 147 67 165 68
+                            C148 45 117 42 100 22 Z
+                        "/>
+                        <circle cx="83" cy="91" r="5" fill="#f9e6aa"/>
+                        <circle cx="117" cy="91" r="5" fill="#f9e6aa"/>
+                        <path d="M91 108 L100 120 L109 108 Z"/>
+                    </svg>
+                </div>
+
+                <!-- Tails: Star -->
+                <div class="coin-face coin-back">
+                    <svg viewBox="0 0 200 200" aria-label="Star">
+                        <path d="
+                            M100 20
+                            L120 76
+                            L180 78
+                            L132 116
+                            L149 176
+                            L100 141
+                            L51 176
+                            L68 116
+                            L20 78
+                            L80 76 Z
+                        "/>
+                        <circle cx="100" cy="100" r="68"
+                            fill="none"
+                            stroke="#35415b"
+                            stroke-width="5"/>
+                    </svg>
+                </div>
+
+            </div>
+        </div>
+
+        <button id="flipButton" onclick="flipCoin()">
+            FLIP THE COIN
+        </button>
+
+        <div id="result"></div>
+
+        <div class="footer">
+            TRUST YOUR LUCK · ENJOY THE MOMENT
+        </div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script type="module">
+        import { flip } from "./coinflip.js";
+
+        const coin = document.getElementById("coin");
+        const button = document.getElementById("flipButton");
+        const resultText = document.getElementById("result");
+
+        let currentRotation = 0;
+
+        window.flipCoin = function () {
+            if (button.disabled) return;
+
+            button.disabled = true;
+            resultText.textContent = "";
+
+            // Get the result from Java
+            const result = flip();
+
+            const extraTurns = 5 + Math.floor(Math.random() * 3);
+            const finalSide = result === "OREL" ? 0 : 180;
+
+            const nextRotation =
+                currentRotation +
+                extraTurns * 360 +
+                finalSide -
+                (currentRotation % 360);
+
+            coin.style.transition = "none";
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    coin.style.transition =
+                        "transform 2.5s cubic-bezier(0.15, 0.75, 0.25, 1)";
+
+                    coin.style.transform =
+                        `rotateY(${nextRotation}deg)`;
+
+                    currentRotation = nextRotation;
+                });
+            });
+
+            setTimeout(() => {
+                resultText.textContent =
+                    result === "OREL" ? "It's Heads!" : "It's Tails!";
+
+                button.disabled = false;
+            }, 2600);
+        };
+    </script>
+
+</body>
+</html>
